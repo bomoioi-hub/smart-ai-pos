@@ -6,6 +6,7 @@
         <h6 class="fw-semibold"><i class="bi bi-database-down me-1 text-primary"></i>Backup manual</h6>
         <p class="small text-muted mb-2">Folder backup: <code>{{ $dir }}</code><br>Jadwal otomatis: <b>{{ ['off' => 'nonaktif', 'daily' => 'harian', 'twice_daily' => '2× sehari'][setting('backup_schedule')] ?? '-' }}</b> pukul {{ setting('backup_time') }} · menyimpan {{ setting('backup_keep') }} backup terakhir.</p>
         <form method="POST" action="{{ route('backups.store') }}">@csrf<button class="btn btn-primary"><i class="bi bi-cloud-arrow-down me-1"></i>Buat Backup Sekarang</button>
+        <a href="{{ route('backups.download-now') }}" class="btn btn-outline-primary ms-1" title="Backup dibuat lalu langsung diunduh ke komputer Anda tanpa disimpan di server — disarankan di shared hosting"><i class="bi bi-download me-1"></i>Unduh Backup Langsung</a>
         @perm('settings.manage')<a href="{{ route('settings.edit', ['tab' => 'backup']) }}" class="btn btn-light ms-1">Atur jadwal</a>@endperm</form>
     </div></div></div>
     <div class="col-lg-6"><div class="card h-100 border-danger-subtle"><div class="card-body">

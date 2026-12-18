@@ -235,6 +235,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::middleware('perm:backup.manage')->group(function () {
             Route::get('backups', [C\BackupController::class, 'index'])->name('backups.index');
             Route::post('backups', [C\BackupController::class, 'store'])->name('backups.store');
+            Route::get('backups/download-now', [C\BackupController::class, 'downloadNow'])->name('backups.download-now');
             Route::get('backups/{backup}/download', [C\BackupController::class, 'download'])->name('backups.download');
             Route::post('backups/{backup}/restore', [C\BackupController::class, 'restore'])->name('backups.restore');
             Route::post('backups/upload-restore', [C\BackupController::class, 'uploadRestore'])->name('backups.upload-restore');

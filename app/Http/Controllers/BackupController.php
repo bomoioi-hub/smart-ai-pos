@@ -20,6 +20,19 @@ class BackupController extends Controller
         return back()->with('success', "Backup berhasil dibuat: {$b->filename}");
     }
 
+    /** Backup dibuat dan langsung diunduh, tanpa disimpan di server. */
+    public function downloadNow(Request $request, BackupService $service)
+    {
+        $name = 'smartmart-'.now()->format('Ymd-His').'-unduhan.sql.gz';
+        \App\Services\AuditLogger::log('backup', 'system', "Backup diunduh langsung: {$name}");
+
+        return response()->streamDownload(fn () => $service->stream(), $name, [
+            'Content-Type' => 'application/gzip',
+            'X-Accel-Buffering' => 'no',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
     public function download(Backup $backup)
     {
         abort_unless($backup->status === 'success' && is_file($backup->path), 404, 'File backup tidak ditemukan.');

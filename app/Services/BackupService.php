@@ -38,6 +38,12 @@ class BackupService
         try {
             $binary = $this->binary('mysqldump');
             $binary ? $this->dumpWithBinary($binary, $path) : $this->dumpWithPhp($path);
+            $max = config('smartmart.backup.max_file_mb');
+            clearstatcache(true, $path);
+            if ($max && filesize($path) > $max * 1048576) {
+                $mb = number_format(filesize($path) / 1048576, 2, ',', '.');
+                throw new \RuntimeException("ukuran backup {$mb} MB melebihi batas berkas di server ({$max} MB). Gunakan tombol \"Unduh Backup Langsung\" agar backup tersimpan di komputer Anda.");
+            }
             $backup = Backup::create(['filename' => $name, 'path' => $path, 'size' => filesize($path), 'type' => $type, 'status' => 'success',
                 'message' => $binary ? 'mysqldump' : 'php-dumper', 'user_id' => $userId]);
             AuditLogger::log('backup', 'system', "Backup database {$name} (".number_format(filesize($path) / 1048576, 2).' MB)', $backup, null, null, $userId);
@@ -57,7 +63,11 @@ class BackupService
         if (! is_file($file)) {
             throw new BusinessException('File backup tidak ditemukan.');
         }
-        $this->create('pre-restore', $userId); // jaring pengaman
+        try {
+            $this->create('pre-restore', $userId); // jaring pengaman
+        } catch (BusinessException $e) {
+            throw new BusinessException('Restore dibatalkan karena backup pengaman tidak dapat dibuat ('.$e->getMessage().'). Data tidak diubah. Unduh backup langsung terlebih dahulu, lalu lakukan restore lewat phpMyAdmin.');
+        }
         $binary = $this->binary('mysql');
         $binary ? $this->restoreWithBinary($binary, $file) : $this->restoreWithPhp($file);
         app(SettingService::class)->flush();
@@ -139,26 +149,51 @@ class BackupService
     /** Dump berbasis PHP: satu pernyataan SQL per baris agar mudah di-restore. */
     protected function dumpWithPhp(string $path): void
     {
-        $pdo = DB::connection()->getPdo();
         $gz = gzopen($path, 'wb6');
-        gzwrite($gz, "-- SMARTMART AI POS backup ".now()->toDateTimeString()."\nSET FOREIGN_KEY_CHECKS=0;\nSET NAMES utf8mb4;\n");
+        $this->writePhpDump(fn (string $chunk) => gzwrite($gz, $chunk));
+        gzclose($gz);
+    }
+
+    /**
+     * Mengalirkan backup (.sql.gz) langsung ke browser tanpa menyimpan berkas di server.
+     * Cocok untuk shared hosting yang membatasi ukuran berkas (InfinityFree: 10 MB).
+     */
+    public function stream(): void
+    {
+        @set_time_limit(0);
+        $ctx = deflate_init(ZLIB_ENCODING_GZIP, ['level' => 6]);
+        $this->writePhpDump(function (string $chunk) use ($ctx) {
+            echo deflate_add($ctx, $chunk, ZLIB_NO_FLUSH);
+            if (ob_get_level() > 0) {
+                @ob_flush();
+            }
+            flush();
+        });
+        echo deflate_add($ctx, '', ZLIB_FINISH);
+        flush();
+    }
+
+    /** Dumper SQL murni PHP; setiap potongan teks diteruskan ke $write. */
+    protected function writePhpDump(callable $write): void
+    {
+        $pdo = DB::connection()->getPdo();
+        $write("-- SMARTMART AI POS backup ".now()->toDateTimeString()."\nSET FOREIGN_KEY_CHECKS=0;\nSET NAMES utf8mb4;\n");
         $tables = array_map(fn ($r) => array_values((array) $r)[0], DB::select('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"'));
         foreach ($tables as $table) {
             $create = array_values((array) DB::selectOne("SHOW CREATE TABLE `{$table}`"))[1];
-            gzwrite($gz, "DROP TABLE IF EXISTS `{$table}`;\n".str_replace("\n", ' ', $create).";\n");
+            $write("DROP TABLE IF EXISTS `{$table}`;\n".str_replace("\n", ' ', $create).";\n");
             $offset = 0;
             do {
                 $rows = DB::table($table)->offset($offset)->limit(1000)->get()->map(fn ($r) => (array) $r)->all();
                 if ($rows) {
                     $cols = '`'.implode('`,`', array_keys($rows[0])).'`';
                     $values = array_map(fn ($row) => '('.implode(',', array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), $row)).')', $rows);
-                    gzwrite($gz, "INSERT INTO `{$table}` ({$cols}) VALUES ".implode(',', $values).";\n"); // PDO::quote meng-escape baris baru → satu baris
+                    $write("INSERT INTO `{$table}` ({$cols}) VALUES ".implode(',', $values).";\n"); // PDO::quote meng-escape baris baru → satu baris
                 }
                 $offset += 1000;
             } while (count($rows) === 1000);
         }
-        gzwrite($gz, "SET FOREIGN_KEY_CHECKS=1;\n");
-        gzclose($gz);
+        $write("SET FOREIGN_KEY_CHECKS=1;\n");
     }
 
     protected function restoreWithPhp(string $file): void

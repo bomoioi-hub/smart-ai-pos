@@ -58,6 +58,45 @@ class BackupRestoreTest extends TestCase
         $this->assertSame('php-dumper', Backup::where('type', 'manual')->first()->message);
     }
 
+    public function test_download_now_streams_valid_gzip_without_storing_file(): void
+    {
+        $p = $this->product(['name' => 'Produk Unduhan Langsung']);
+        $r = $this->actingAs($this->user('superadmin'))->get('/system/backups/download-now');
+        $r->assertOk();
+        $gz = $r->streamedContent();
+        $sql = gzdecode($gz);
+        $this->assertNotFalse($sql, 'hasil unduhan harus gzip valid');
+        $this->assertStringContainsString('Produk Unduhan Langsung', $sql);
+        $this->assertSame(0, Backup::count(), 'tidak ada berkas backup yang disimpan di server');
+        // hasil unduhan dapat dipakai untuk restore
+        $file = sys_get_temp_dir().'/unduhan-test.sql.gz';
+        file_put_contents($file, $gz);
+        $p->update(['name' => 'diubah']);
+        app(BackupService::class)->restore($file, $this->user('superadmin')->id);
+        $this->assertSame('Produk Unduhan Langsung', Product::find($p->id)->name);
+        $this->actingAs($this->user('kasir1'))->get('/system/backups/download-now')->assertForbidden();
+    }
+
+    public function test_size_cap_rejects_oversized_backup_and_restore_aborts_safely(): void
+    {
+        config(['smartmart.backup.max_file_mb' => 0.001, 'smartmart.backup.method' => 'php']); // ±1 kB
+        $this->actingAs($this->user('superadmin'))->from('/system/backups')->post('/system/backups')->assertSessionHas('error');
+        $failed = Backup::where('status', 'failed')->first();
+        $this->assertStringContainsString('Unduh Backup Langsung', $failed->message);
+        $this->assertFileDoesNotExist($failed->path);
+        // restore: backup pengaman gagal → data TIDAK diubah
+        $p = $this->product(['name' => 'Tetap Aman']);
+        $file = sys_get_temp_dir().'/kosong-test.sql.gz';
+        file_put_contents($file, gzencode("UPDATE products SET name='ditimpa';"));
+        try {
+            app(BackupService::class)->restore($file, $this->user('superadmin')->id);
+            $this->fail('restore seharusnya dibatalkan');
+        } catch (\App\Exceptions\BusinessException $e) {
+            $this->assertStringContainsString('Restore dibatalkan', $e->getMessage());
+        }
+        $this->assertSame('Tetap Aman', Product::find($p->id)->name);
+    }
+
     public function test_restore_requires_confirmation_and_permission(): void
     {
         $b = app(BackupService::class)->create('manual');

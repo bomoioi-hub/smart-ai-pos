@@ -21,5 +21,8 @@ return [
         'mysql' => env('MYSQL_PATH') ?: null,
         // auto = mysqldump bila tersedia, selain itu dumper PHP; php = selalu dumper PHP.
         'method' => env('BACKUP_METHOD', 'auto'),
+        // Batas ukuran berkas backup yang disimpan di server (MB). InfinityFree menghapus
+        // berkas > 10 MB, jadi di sana diisi 9. Kosong = tanpa batas.
+        'max_file_mb' => env('BACKUP_MAX_FILE_MB') ? (float) env('BACKUP_MAX_FILE_MB') : null,
     ],
 ];
