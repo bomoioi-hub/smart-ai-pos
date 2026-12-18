@@ -34,7 +34,7 @@ SMARTMART AI POS adalah aplikasi web open source untuk swalayan kecil dan meneng
 | Dokumen | Dompdf (PDF), PhpSpreadsheet (Excel), picqer (barcode EAN-13/Code128) |
 | Layanan AI | Python 3.10–3.13, FastAPI, TensorFlow/Keras (LSTM), scikit-learn, XGBoost, statsmodels, pandas, NumPy, Matplotlib |
 
-Laravel 13 memerlukan PHP 8.3, sedangkan XAMPP versi terbaru untuk Windows masih membawa PHP 8.2.12. Karena itu proyek ini memakai Laravel 12 (dukungan keamanan hingga Februari 2027) agar dapat langsung berjalan di XAMPP tanpa mengganti PHP.
+XAMPP versi terbaru untuk Windows masih membawa PHP 8.2.12. Karena itu proyek ini memakai Laravel 12 (dukungan keamanan hingga Februari 2027) agar dapat langsung berjalan di XAMPP tanpa mengganti PHP.
 
 ## Arsitektur
 
