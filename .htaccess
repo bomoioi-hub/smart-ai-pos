@@ -1,0 +1,14 @@
+# Akses http://localhost/smartmart-ai-pos/ tanpa mengetik /public (XAMPP).
+# - Aset statis (CSS/JS/gambar/upload) dilayani dari folder public/.
+# - SEMUA permintaan lain diarahkan ke index.php → folder vendor/, storage/, .env, dll. tidak pernah dapat diunduh.
+<IfModule mod_rewrite.c>
+    Options -MultiViews -Indexes
+    RewriteEngine On
+    RewriteRule ^(assets|images|uploads)/(.*)$ public/$1/$2 [L]
+    RewriteRule ^(favicon\.ico|robots\.txt)$ public/$1 [L]
+    RewriteCond %{REQUEST_URI} !/public/(assets|images|uploads)/
+    RewriteRule ^ index.php [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

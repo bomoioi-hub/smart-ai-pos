@@ -1,0 +1,18 @@
+# SMARTMART AI POS — AI Service (Python 3.10–3.13)
+fastapi>=0.110
+uvicorn>=0.29
+pandas>=2.1
+numpy>=1.26
+scikit-learn>=1.4
+statsmodels>=0.14
+matplotlib>=3.8
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+joblib>=1.3
+# TensorFlow (LSTM). Di Windows: pip install tensorflow  (CPU sudah cukup)
+tensorflow>=2.16
+# Opsional: XGBoost. Bila gagal dipasang, model XGBoost otomatis dilewati.
+xgboost>=2.0
+# Pengujian
+pytest>=8
+httpx>=0.27

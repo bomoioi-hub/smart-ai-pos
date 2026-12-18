@@ -1,0 +1,34 @@
+/* Layar kasir — dioptimalkan untuk kecepatan & keyboard */
+.pos-body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: #eef2f5; }
+.pos-header { background: linear-gradient(90deg, #0f1f2e, #0f766e); color: #fff; padding: .5rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.pos-logo { width: 36px; height: 36px; border-radius: 8px; background: #fff; object-fit: contain; }
+.pos-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: .75rem; padding: .75rem; min-height: 0; }
+.pos-left { min-width: 0; display: flex; flex-direction: column; min-height: 0; gap: .6rem; }
+.pos-scan { position: relative; }
+.pos-scan .form-control { font-size: 1.15rem; }
+.pos-results { position: absolute; top: 100%; left: 0; right: 0; z-index: 50; max-height: 360px; overflow: auto; }
+.pos-results .list-group-item.active { background: var(--sm-primary); border-color: var(--sm-primary); }
+.pos-cart { flex: 1; background: #fff; border-radius: .75rem; border: 1px solid var(--sm-border); overflow: auto; }
+.pos-cart thead th { position: sticky; top: 0; z-index: 2; }
+.pos-cart tr.selected td { background: #f0fdfa; }
+.pos-cart .qty-box { display: flex; align-items: center; gap: 2px; justify-content: center; }
+.pos-cart .qty-box input { width: 64px; text-align: center; }
+.pos-cart .promo { font-size: .72rem; color: #15803d; }
+.pos-shortcuts { display: flex; flex-wrap: wrap; gap: .9rem; padding: 0 .25rem; }
+.pos-shortcuts kbd, .pos-right kbd { font-size: .68rem; padding: .05rem .3rem; }
+.pos-right { min-width: 0; display: flex; flex-direction: column; overflow: auto; }
+.pos-total { background: #0f1f2e; color: #fff; border-radius: .75rem; padding: .75rem 1rem; text-align: right; }
+.pos-total > div:last-child { font-size: 2.2rem; font-weight: 700; color: #5eead4; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#quickCash .btn { min-width: 96px; }
+@media (max-width: 991.98px) {
+  .pos-body { height: auto; overflow: auto; }
+  .pos-main { grid-template-columns: minmax(0, 1fr); }
+  .pos-cart { min-height: 280px; }
+}
+@media (max-width: 575.98px) {
+  .pos-main { padding: .5rem; gap: .5rem; }
+  .pos-header { padding: .5rem .6rem; }
+  .pos-total > div:last-child { font-size: 1.8rem; }
+  .pos-cart table { min-width: 560px; }
+  #quickCash .btn { min-width: 0; flex: 1 1 30%; }
+}

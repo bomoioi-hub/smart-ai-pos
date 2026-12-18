@@ -1,0 +1,13 @@
+@extends('layouts.app')
+@section('title', 'Invoice & Pembayaran Supplier')
+@section('content')
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="card stat-card"><div class="icon icon-amber"><i class="bi bi-wallet2"></i></div><div><div class="label">Total utang supplier</div><div class="value">{{ rupiah($outstanding) }}</div></div></div></div>
+<div class="col-md-4"><a href="?status=overdue" class="text-decoration-none text-reset"><div class="card stat-card"><div class="icon icon-rose"><i class="bi bi-alarm"></i></div><div><div class="label">Lewat jatuh tempo</div><div class="value">{{ rupiah($overdue) }}</div></div></div></a></div></div>
+<form class="filter-bar row g-2"><div class="col-md-4"><select name="status" class="form-select form-select-sm"><option value="">Semua</option><option value="unpaid" @selected(request('status')==='unpaid')>Belum dibayar</option><option value="partial" @selected(request('status')==='partial')>Dibayar sebagian</option><option value="overdue" @selected(request('status')==='overdue')>Lewat jatuh tempo</option><option value="paid" @selected(request('status')==='paid')>Lunas</option></select></div>
+<div class="col-md-4"><select name="supplier" class="form-select form-select-sm"><option value="">Semua supplier</option>@foreach($suppliers as $s)<option value="{{ $s->id }}" @selected(request('supplier')==$s->id)>{{ $s->name }}</option>@endforeach</select></div><div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Filter</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Invoice</th><th>Supplier</th><th>Tgl invoice</th><th>Jatuh tempo</th><th class="num">Total</th><th class="num">Dibayar + retur</th><th class="num">Sisa</th><th>Status</th></tr></thead><tbody>
+@forelse($invoices as $i)@php($left = $i->total - $i->paid_amount - $i->return_credit)
+<tr><td><a href="{{ route('purchasing.invoices.show', $i) }}">{{ $i->invoice_no }}</a><div class="small text-muted">{{ $i->supplier_invoice_no }}</div></td><td>{{ $i->supplier->name }}</td><td class="small">{{ tgl($i->invoice_date) }}</td>
+<td class="small {{ $left > 0 && $i->due_date->isPast() ? 'text-danger fw-semibold' : '' }}">{{ tgl($i->due_date) }}</td><td class="num">{{ rupiah($i->total) }}</td><td class="num">{{ rupiah($i->paid_amount + $i->return_credit) }}</td><td class="num fw-semibold">{{ rupiah($left) }}</td><td>{!! status_badge($i->status) !!}</td></tr>
+@empty<tr><td colspan="8" class="empty-state">Tidak ada invoice.</td></tr>@endforelse</tbody></table></div><div class="card-footer bg-white">{{ $invoices->links() }}</div></div>
+@endsection
