@@ -4,7 +4,7 @@
 <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
     <div><a href="{{ route('products.show', $product) }}">{{ $product->code }}</a> · stok {{ qty($product->stock) }} {{ $product->unit?->symbol }} @if($selected)· model terpilih <b>{{ $labels[$selected->model_type] }}</b> ({{ $selected->model_version }})@endif</div>
     <div class="d-flex gap-2">@perm('ai.manage')<form method="POST" action="{{ url('ai/run/retrain') }}">@csrf<input type="hidden" name="product_id" value="{{ $product->id }}"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Retrain produk ini</button></form>@endperm
-    <a href="{{ route('ai.plot', $product) }}" target="_blank" class="btn btn-sm btn-light border"><i class="bi bi-image me-1"></i>Grafik Matplotlib (PNG)</a></div>
+    @if(config('smartmart.ai.enabled'))<a href="{{ route('ai.plot', $product) }}" target="_blank" class="btn btn-sm btn-light border"><i class="bi bi-image me-1"></i>Grafik Matplotlib (PNG)</a>@endif</div>
 </div>
 @if(!$rec)<div class="card"><div class="empty-state"><i class="bi bi-cpu"></i>Belum ada prediksi untuk produk ini.</div></div>@else
 <div class="row g-3 mb-3">

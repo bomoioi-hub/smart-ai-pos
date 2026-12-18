@@ -9,7 +9,7 @@
     <div class="col-md-1"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i></button></div>
     <div class="col-md-2 text-end"><a href="{{ route('ai.export') }}" class="btn btn-sm btn-light border w-100"><i class="bi bi-file-earmark-excel"></i> Export</a></div>
 </form>
-@if(!$latest)<div class="card"><div class="empty-state"><i class="bi bi-cpu"></i>Belum ada prediksi. Jalankan Train Model di Dashboard AI.</div></div>@else
+@if(!$latest)<div class="card"><div class="empty-state"><i class="bi bi-cpu"></i>Belum ada prediksi. @if(config('smartmart.ai.enabled'))Jalankan Train Model di Dashboard AI.@else Impor hasil AI dari komputer lokal (mode hosting).@endif</div></div>@else
 <form method="POST" action="{{ route('ai.to-request') }}">@csrf
 <div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>{{ $recs->count() }} produk · diperbarui {{ tgl($latest, true) }}</span>
     @perm('purchase.request')<button class="btn btn-sm btn-primary"><i class="bi bi-clipboard-plus me-1"></i>Buat Purchase Request dari yang dipilih</button>@endperm</div>

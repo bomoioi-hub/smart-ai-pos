@@ -1,4 +1,4 @@
-@perm('ai.manage')
+@if(config('smartmart.ai.enabled') && auth()->user()->hasPermission('ai.manage'))
 <div class="d-flex flex-wrap gap-2" id="aiActions">
     <button class="btn btn-primary ai-run" data-type="train" title="Latih model untuk produk yang belum punya model (atau semua bila semuanya sudah)"><i class="bi bi-cpu me-1"></i>Train Model</button>
     <button class="btn btn-outline-primary ai-run" data-type="retrain" title="Latih ulang semua produk dengan data terbaru"><i class="bi bi-arrow-repeat me-1"></i>Retrain Model</button>
@@ -8,9 +8,10 @@
 </div>
 @else
 <a href="{{ route('ai.export') }}" class="btn btn-light border"><i class="bi bi-file-earmark-excel me-1"></i>Export Prediction</a>
-@endperm
+@endif
 <div class="alert alert-info mt-3 mb-0 d-none" id="jobBox"><div class="d-flex justify-content-between"><b id="jobTitle">Proses AI</b><span id="jobPct"></span></div>
     <div class="progress my-2" style="height:8px"><div class="progress-bar progress-bar-striped progress-bar-animated" id="jobBar" style="width:0%"></div></div><div class="small" id="jobMsg"></div></div>
+@if(config('smartmart.ai.enabled'))
 @push('scripts')
 <script>
 (function () {
@@ -45,3 +46,4 @@
 })();
 </script>
 @endpush
+@endif

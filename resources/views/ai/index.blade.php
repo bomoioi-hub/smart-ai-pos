@@ -4,9 +4,9 @@
 <div class="card mb-3"><div class="card-body">
     <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1"><span class="badge {{ $health['online'] ? 'text-bg-success' : 'text-bg-danger' }}"><i class="bi bi-circle-fill me-1" style="font-size:.5rem"></i>Layanan AI {{ $health['online'] ? 'aktif' : 'tidak aktif' }}</span>
+            <div class="d-flex align-items-center gap-2 mb-1">@if(!empty($health['disabled']))<span class="badge text-bg-secondary"><i class="bi bi-cloud me-1"></i>Mode hosting</span>@else<span class="badge {{ $health['online'] ? 'text-bg-success' : 'text-bg-danger' }}"><i class="bi bi-circle-fill me-1" style="font-size:.5rem"></i>Layanan AI {{ $health['online'] ? 'aktif' : 'tidak aktif' }}</span>@endif
             @if($health['online'])<span class="small text-muted">TensorFlow {{ $health['data']['tensorflow'] ? ($health['data']['libraries']['tensorflow'] ?? 'ya') : 'tidak tersedia' }} · XGBoost {{ $health['data']['xgboost'] ? 'ya' : 'tidak' }}</span>@endif</div>
-            @unless($health['online'])<div class="small text-danger">{{ $health['error'] }}</div>@endunless
+            @unless($health['online'])<div class="small {{ !empty($health['disabled']) ? 'text-muted' : 'text-danger' }}">{{ $health['error'] }}</div>@endunless
             <div class="small text-muted">Prediksi terakhir: <b>{{ $latest ? tgl($latest, true) : 'belum ada' }}</b> · periode prediksi 30 hari ke depan · evaluasi validasi time-series ({{ setting('ai_test_days') }} hari × 2 lipatan)</div>
         </div>
         @include('ai._actions')
@@ -14,7 +14,7 @@
 </div></div>
 
 @if(! $latest)
-<div class="card"><div class="empty-state"><i class="bi bi-cpu"></i><div class="fw-semibold mb-1">Belum ada hasil prediksi</div>Pastikan layanan AI aktif, lalu klik <b>Train Model</b>. Sistem akan mengevaluasi Moving Average, Exponential Smoothing, Random Forest, XGBoost, dan LSTM per produk, lalu memilih model terbaik.</div></div>
+<div class="card"><div class="empty-state"><i class="bi bi-cpu"></i><div class="fw-semibold mb-1">Belum ada hasil prediksi</div>@if(config('smartmart.ai.enabled'))Pastikan layanan AI aktif, lalu klik <b>Train Model</b>.@else Server ini berjalan dalam mode hosting: latih model di komputer lokal (XAMPP + layanan AI), lalu impor tabel hasil AI ke database server.@endif Sistem akan mengevaluasi Moving Average, Exponential Smoothing, Random Forest, XGBoost, dan LSTM per produk, lalu memilih model terbaik.</div></div>
 @else
 <div class="row g-3 mb-3">
     <div class="col-6 col-xl-3"><a href="{{ route('ai.recommendations', ['filter' => 'risk']) }}" class="text-reset text-decoration-none"><div class="card stat-card"><div class="icon icon-rose"><i class="bi bi-exclamation-octagon"></i></div><div><div class="label">Berisiko kehabisan</div><div class="value">{{ $stats['stockout'] }}</div><div class="sub">stok &lt; kebutuhan selama lead time</div></div></div></a></div>

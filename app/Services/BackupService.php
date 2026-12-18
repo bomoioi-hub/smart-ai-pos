@@ -77,10 +77,15 @@ class BackupService
 
     protected function binary(string $name): ?string
     {
+        // Shared hosting (mis. InfinityFree): proc_open dimatikan dan open_basedir
+        // membuat is_file() di luar folder akun memicu warning. Pakai dumper PHP.
+        if (config('smartmart.backup.method') === 'php' || ! function_exists('proc_open')) {
+            return null;
+        }
         $env = config('smartmart.backup.'.($name === 'mysqldump' ? 'mysqldump' : 'mysql'));
         $candidates = array_filter([$env, PHP_OS_FAMILY === 'Windows' ? "C:\\xampp\\mysql\\bin\\{$name}.exe" : null, "/opt/lampp/bin/{$name}", "/usr/bin/{$name}", "/usr/local/bin/{$name}"]);
         foreach ($candidates as $c) {
-            if (is_file($c) && is_executable($c)) {
+            if (@is_file($c) && @is_executable($c)) {
                 return $c;
             }
         }

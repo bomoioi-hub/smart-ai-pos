@@ -38,6 +38,28 @@ class AiIntegrationTest extends TestCase
         $this->actingAs($this->user('manajer'))->postJson('/ai/run/retrain')->assertStatus(422);
     }
 
+    public function test_hosting_mode_never_calls_ai_service_and_shows_imported_results(): void
+    {
+        config(['smartmart.ai.enabled' => false]);
+        Http::fake();
+        $this->actingAs($this->user('manajer'))->get('/ai')->assertOk()
+            ->assertSee('Mode hosting')->assertDontSee('Train Model')->assertSee('Export Prediction');
+        $this->actingAs($this->user('manajer'))->postJson('/ai/run/train')->assertStatus(422);
+        $this->actingAs($this->user('manajer'))->get('/ai/product/'.$this->product()->id.'/plot.png')->assertStatus(503);
+        $this->assertSame(0, AiJob::count()); // tidak ada job palsu
+        Http::assertNothingSent();
+    }
+
+    public function test_export_hosting_command_writes_only_ai_tables(): void
+    {
+        $path = sys_get_temp_dir().'/ai-hasil-test.sql';
+        $this->artisan('ai:export-hosting', ['--output' => $path])->assertSuccessful();
+        $sql = file_get_contents($path);
+        $this->assertStringContainsString('DELETE FROM `ai_forecasts`', $sql);
+        $this->assertStringNotContainsString('`products`', $sql);
+        $this->assertStringNotContainsString('`users`', $sql);
+    }
+
     public function test_cashier_cannot_run_ai(): void
     {
         $this->actingAs($this->user('kasir1'))->post('/ai/run/train')->assertForbidden();

@@ -50,6 +50,14 @@ class BackupRestoreTest extends TestCase
         $this->assertSame("Nama 'kutip' \"ganda\"\nbaris", Product::find($p->id)->name);
     }
 
+    public function test_backup_method_php_setting_never_uses_binary(): void
+    {
+        // Mode shared hosting (BACKUP_METHOD=php): lewat route biasa, tanpa mysqldump/proc_open.
+        config(['smartmart.backup.method' => 'php']);
+        $this->actingAs($this->user('superadmin'))->post('/system/backups')->assertSessionHas('success');
+        $this->assertSame('php-dumper', Backup::where('type', 'manual')->first()->message);
+    }
+
     public function test_restore_requires_confirmation_and_permission(): void
     {
         $b = app(BackupService::class)->create('manual');

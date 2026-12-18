@@ -17,9 +17,19 @@ class AiClient
             ->acceptJson()->timeout($timeout)->connectTimeout(3);
     }
 
-    /** @return array{online: bool, data?: array, error?: string} */
+    public const DISABLED_MESSAGE = 'Layanan AI tidak dijalankan di server ini (mode hosting). Prediksi yang tampil adalah hasil pelatihan terakhir yang diimpor dari komputer lokal.';
+
+    public function enabled(): bool
+    {
+        return (bool) config('smartmart.ai.enabled');
+    }
+
+    /** @return array{online: bool, disabled?: bool, data?: array, error?: string} */
     public function health(): array
     {
+        if (! $this->enabled()) {
+            return ['online' => false, 'disabled' => true, 'error' => self::DISABLED_MESSAGE];
+        }
         try {
             $r = $this->http(5)->get('/health');
 
@@ -31,6 +41,9 @@ class AiClient
 
     public function start(string $type, ?int $userId, ?array $productIds = null): AiJob
     {
+        if (! $this->enabled()) {
+            throw new BusinessException('Pelatihan dan prediksi AI tidak dapat dijalankan di server ini (mode hosting). Latih model di komputer lokal (XAMPP + layanan AI), lalu impor hasilnya.');
+        }
         if (AiJob::whereIn('status', ['queued', 'running'])->where('created_at', '>=', now()->subHours(3))->exists()) {
             throw new BusinessException('Masih ada proses AI yang berjalan. Tunggu hingga selesai.');
         }
@@ -51,6 +64,9 @@ class AiClient
 
     public function plot(int $productId, int $days = 90): ?string
     {
+        if (! $this->enabled()) {
+            return null;
+        }
         try {
             $r = $this->http(30)->get("/plots/product/{$productId}.png", ['days' => $days]);
 

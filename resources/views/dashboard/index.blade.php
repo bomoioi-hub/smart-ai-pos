@@ -48,7 +48,7 @@
             </div>
             <div class="d-flex justify-content-between small"><span class="text-muted">Estimasi nilai pembelian</span><span class="fw-semibold">{{ rupiah($aiSummary['order_value']) }}</span></div>
         @else
-            <div class="empty-state"><i class="bi bi-cpu"></i>Belum ada prediksi. Jalankan <b>Train Model</b> dan <b>Generate Prediction</b> di Dashboard AI.</div>
+            <div class="empty-state"><i class="bi bi-cpu"></i>Belum ada prediksi. @if(config('smartmart.ai.enabled'))Jalankan <b>Train Model</b> dan <b>Generate Prediction</b> di Dashboard AI.@else Impor hasil AI dari komputer lokal (mode hosting).@endif</div>
         @endif
         </div></div></div>
 </div>
