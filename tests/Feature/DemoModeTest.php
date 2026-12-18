@@ -29,6 +29,14 @@ class DemoModeTest extends TestCase
         $this->get('/login')->assertOk()->assertDontSee('Akun demo')->assertDontSee('demo123');
     }
 
+    public function test_missing_logo_file_falls_back_to_default(): void
+    {
+        \App\Models\Setting::updateOrCreate(['key' => 'store_logo'], ['value' => 'uploads/branding/tidak-ada.png', 'group' => 'identity']);
+        app(\App\Services\SettingService::class)->flush();
+        $this->assertStringEndsWith('images/default-logo.svg', brand_logo_url());
+        $this->get('/login')->assertSee('images/default-logo.svg')->assertDontSee('tidak-ada.png');
+    }
+
     public function test_system_actions_are_blocked(): void
     {
         $admin = $this->user('superadmin');

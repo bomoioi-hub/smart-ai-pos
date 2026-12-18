@@ -57,7 +57,8 @@ if (! function_exists('brand_logo_url')) {
     {
         $logo = setting('store_logo');
 
-        return $logo ? asset($logo) : asset('images/default-logo.svg');
+        // Kembali ke logo bawaan bila berkas hilang (mis. folder uploads tidak ikut diunggah ke hosting).
+        return $logo && is_file(public_path($logo)) ? asset($logo) : asset('images/default-logo.svg');
     }
 }
 
@@ -66,7 +67,7 @@ if (! function_exists('brand_favicon_url')) {
     {
         $icon = setting('store_favicon');
 
-        return $icon ? asset($icon) : asset('images/default-favicon.svg');
+        return $icon && is_file(public_path($icon)) ? asset($icon) : asset('images/default-favicon.svg');
     }
 }
 

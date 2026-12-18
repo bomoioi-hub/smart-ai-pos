@@ -55,7 +55,7 @@
                 <div class="small text-muted mb-2">Klik salah satu peran untuk mengisi form. Kata sandi semua akun: <code>{{ config('smartmart.demo.password') }}</code>. PIN supervisor (void, retur, diskon besar): <code>{{ config('smartmart.demo.pin') }}</code>.</div>
                 <div class="d-flex flex-wrap gap-1">
                     @foreach($demoUsers as $u)
-                    <button type="button" class="btn btn-sm btn-outline-primary demo-login" data-u="{{ $u->username }}" title="{{ $u->name }}">{{ $u->role->name ?? $u->username }}@if($u->pin) <i class="bi bi-key" title="memiliki PIN supervisor"></i>@endif</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary demo-login" data-u="{{ $u->username }}" title="{{ $u->name }} ({{ $u->username }})">{{ $u->role->name ?? $u->username }} <span class="opacity-75 small">· {{ $u->username }}</span>@if($u->pin) <i class="bi bi-key" title="memiliki PIN supervisor"></i>@endif</button>
                     @endforeach
                 </div>
             </div>
