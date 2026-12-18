@@ -17,7 +17,7 @@ php artisan smartmart:benchmark --checkouts=200
 
 | Rangkaian | Hasil |
 |---|---|
-| PHPUnit — 12 kelas uji | **67 tes lulus, 0 gagal** (≈500 asersi, ±21 detik) |
+| PHPUnit — 12 kelas uji | **72 tes lulus, 0 gagal** (527 asersi, ±37 detik; versi 1.1.0) |
 | pytest — layanan AI | **20 tes lulus, 0 gagal** (±17 detik) |
 | Smoke test 105 halaman sebagai Super Admin | 105 halaman HTTP 200 |
 | Uji alur kasir di browser sungguhan (Chrome headless) | scan → member → bayar → struk berhasil, tanpa error JavaScript |

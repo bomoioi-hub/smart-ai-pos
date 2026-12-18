@@ -87,11 +87,12 @@ Data demo dibuat oleh seeder dan hanya untuk percobaan. Semua akun memakai kata 
 | [06 Buku Panduan Pengguna](documentation/06-panduan-pengguna.md) | 22 topik dengan tangkapan layar |
 | [Panduan per peran](documentation/panduan-peran/) | Super Admin, Admin, Manajer, Kasir, Gudang, Pembelian |
 | [07 Laporan Pengujian](documentation/07-laporan-pengujian.md) | Hasil tes, pemetaan ke kebutuhan, kinerja |
+| [08 Deploy ke InfinityFree](documentation/08-deploy-infinityfree.md) | Mode hosting: database, FTP, `.env`, hasil AI, backup unduh langsung |
 
 ## Pengujian
 
 ```
-php artisan test                                   # 67 tes PHPUnit pada MySQL/MariaDB
+php artisan test                                   # 72 tes PHPUnit pada MySQL/MariaDB
 cd ai-service && .venv\Scripts\python.exe -m pytest  # 20 tes layanan AI
 php artisan smartmart:benchmark                    # uji kinerja (data tidak berubah)
 ```
