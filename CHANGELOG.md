@@ -9,10 +9,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 - `php artisan ai:export-hosting`: ekspor hasil AI (tabel `ai_*`) ke SQL untuk diimpor ke database hosting.
 - **Unduh Backup Langsung**: dump `.sql.gz` dialirkan ke browser tanpa disimpan di server.
 - Opsi `.env` baru: `FORCE_HTTPS`, `BACKUP_METHOD` (auto/php), `BACKUP_MAX_FILE_MB`.
+- **Mode demo publik** (`DEMO_MODE`): akun demo dengan login sekali klik di halaman login; menu Sistem hanya-lihat, ganti kata sandi/PIN, penghapusan, unggahan, dan unduhan backup diblokir; IP pengunjung tidak disimpan.
 - Panduan [Deploy ke InfinityFree](documentation/08-deploy-infinityfree.md).
 
 ### Diperbaiki
 - Deteksi `mysqldump` tidak lagi gagal di hosting dengan `open_basedir` atau `proc_open` dimatikan.
+- Logo dan favicon kembali ke gambar bawaan bila berkasnya hilang.
 - Backup tersimpan yang melebihi batas ukuran ditandai gagal dengan pesan jelas; restore dibatalkan tanpa mengubah data bila backup pengaman tidak dapat dibuat.
 
 ## [1.0.0] — 2026-12-18
