@@ -14,7 +14,11 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return view('auth.login');
+        $demoUsers = config('smartmart.demo.enabled')
+            ? \App\Models\User::with('role')->where('is_active', true)->orderBy('id')->get(['id', 'username', 'name', 'role_id', 'pin'])
+            : collect();
+
+        return view('auth.login', compact('demoUsers'));
     }
 
     /** Login dengan pembatasan percobaan (per username + IP). */
@@ -42,7 +46,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
-        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->save();
+        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => config('smartmart.demo.enabled') ? null : $request->ip()])->save();
         AuditLogger::log('login', 'auth', "{$user->name} login", $user);
 
         $home = $user->hasPermission('dashboard.view') ? route('dashboard') : ($user->hasPermission('pos.access') ? route('pos.index') : route('profile.edit'));

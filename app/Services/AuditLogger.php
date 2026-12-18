@@ -20,8 +20,9 @@ class AuditLogger
             'subject_id' => $subject?->getKey(),
             'old_values' => $old,
             'new_values' => $new,
-            'ip_address' => $request?->ip(),
-            'user_agent' => mb_substr((string) $request?->userAgent(), 0, 255),
+            // Mode demo: audit log dapat dibuka siapa pun, jadi IP & browser pengunjung tidak disimpan.
+            'ip_address' => config('smartmart.demo.enabled') ? null : $request?->ip(),
+            'user_agent' => config('smartmart.demo.enabled') ? null : mb_substr((string) $request?->userAgent(), 0, 255),
             'created_at' => now(),
         ]);
     }

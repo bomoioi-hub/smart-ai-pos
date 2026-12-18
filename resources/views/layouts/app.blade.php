@@ -61,6 +61,9 @@
     </header>
 
     <main class="content">
+        @if(config('smartmart.demo.enabled'))
+        <div class="alert alert-warning py-2 small d-flex align-items-center gap-2 mb-3"><i class="bi bi-info-circle"></i><div><b>Mode demo.</b> Semua data adalah rekaan dan dapat dipakai bersama pengunjung lain. Pengaturan sistem, backup, pengelolaan pengguna, unggahan berkas, dan penghapusan dinonaktifkan. Jangan memasukkan data pribadi asli.</div></div>
+        @endif
         <div class="print-header mb-3">
             <div class="d-flex align-items-center gap-3 border-bottom pb-2">
                 <img src="{{ brand_logo_url() }}" style="height:48px">

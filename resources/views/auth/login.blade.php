@@ -49,6 +49,24 @@
                 <div class="form-check mb-4"><input class="form-check-input" type="checkbox" name="remember" id="remember"><label class="form-check-label" for="remember">Ingat saya di komputer ini</label></div>
                 <button class="btn btn-primary w-100 py-2 fw-semibold">Masuk</button>
             </form>
+            @if($demoUsers->isNotEmpty())
+            <div class="border rounded-3 p-3 mt-4 bg-light">
+                <div class="fw-semibold mb-1"><i class="bi bi-play-circle me-1 text-primary"></i>Akun demo</div>
+                <div class="small text-muted mb-2">Klik salah satu peran untuk mengisi form. Kata sandi semua akun: <code>{{ config('smartmart.demo.password') }}</code>. PIN supervisor (void, retur, diskon besar): <code>{{ config('smartmart.demo.pin') }}</code>.</div>
+                <div class="d-flex flex-wrap gap-1">
+                    @foreach($demoUsers as $u)
+                    <button type="button" class="btn btn-sm btn-outline-primary demo-login" data-u="{{ $u->username }}" title="{{ $u->name }}">{{ $u->role->name ?? $u->username }}@if($u->pin) <i class="bi bi-key" title="memiliki PIN supervisor"></i>@endif</button>
+                    @endforeach
+                </div>
+            </div>
+            <script>
+            document.querySelectorAll('.demo-login').forEach(b => b.addEventListener('click', () => {
+                document.getElementById('username').value = b.dataset.u;
+                document.getElementById('password').value = @json(config('smartmart.demo.password'));
+                document.querySelector('form[action$="login"]').submit();
+            }));
+            </script>
+            @endif
             <p class="text-muted small mt-4 mb-0 text-center">{{ $appName }} · {{ setting('store_name') }}</p>
         </div>
     </section>

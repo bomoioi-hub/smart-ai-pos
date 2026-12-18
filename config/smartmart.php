@@ -5,6 +5,12 @@
  | Selalu akses lewat config('smartmart.*') agar aman saat `php artisan config:cache`.
  */
 return [
+    // Mode demo publik: akun demo tampil di halaman login, aksi sistem diblokir, IP tidak dicatat.
+    'demo' => [
+        'enabled' => (bool) env('DEMO_MODE', false),
+        'password' => env('DEMO_PASSWORD', 'demo123'),
+        'pin' => env('DEMO_PIN', '123456'),
+    ],
     // Paksa URL https (untuk hosting dengan SSL, mis. InfinityFree).
     'force_https' => (bool) env('FORCE_HTTPS', false),
     'ai' => [
